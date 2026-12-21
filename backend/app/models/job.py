@@ -1,10 +1,7 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
 from sqlalchemy.sql import func
 
-from app.core.database import engine
-from sqlalchemy.orm import declarative_base
-
-Base = declarative_base()
+from app.core.database import Base
 
 
 class Job(Base):
@@ -18,4 +15,11 @@ class Job(Base):
     description = Column(Text, nullable=False)
     requirements = Column(Text, nullable=True)
     salary = Column(String(100), nullable=True)
+
+    recruiter_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=True,
+    )
+
     created_at = Column(DateTime(timezone=True), server_default=func.now())

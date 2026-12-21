@@ -4,8 +4,11 @@ from app.models.job import Job
 from app.schemas.job import JobCreate, JobUpdate
 
 
-def create_job(db: Session, job_data: JobCreate):
-    job = Job(**job_data.model_dump())
+def create_job(db: Session, job_data: JobCreate, recruiter_id: int):
+    job = Job(
+        **job_data.model_dump(),
+        recruiter_id=recruiter_id,
+    )
 
     db.add(job)
     db.commit()
@@ -22,8 +25,16 @@ def get_job_by_id(db: Session, job_id: int):
     return db.query(Job).filter(Job.id == job_id).first()
 
 
-def update_job(db: Session, job_id: int, job_data: JobUpdate):
-    job = get_job_by_id(db, job_id)
+def update_job(
+    db: Session,
+    job_id: int,
+    job_data: JobUpdate,
+    recruiter_id: int,
+):
+    job = db.query(Job).filter(
+        Job.id == job_id,
+        Job.recruiter_id == recruiter_id,
+    ).first()
 
     if not job:
         return None
@@ -39,8 +50,11 @@ def update_job(db: Session, job_id: int, job_data: JobUpdate):
     return job
 
 
-def delete_job(db: Session, job_id: int):
-    job = get_job_by_id(db, job_id)
+def delete_job(db: Session, job_id: int, recruiter_id: int):
+    job = db.query(Job).filter(
+        Job.id == job_id,
+        Job.recruiter_id == recruiter_id,
+    ).first()
 
     if not job:
         return False
