@@ -3,8 +3,10 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.pool import NullPool
-from sqlalchemy.orm import sessionmaker
+
+
 # Load environment variables from backend/.env
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BACKEND_DIR / ".env")
@@ -14,6 +16,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is not configured.")
 
+
 # Use Psycopg 3 driver
 if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace(
@@ -22,11 +25,24 @@ if DATABASE_URL.startswith("postgresql://"):
         1,
     )
 
-# Supabase Transaction Pooler configuration
+
+# Database engine
 engine = create_engine(
     DATABASE_URL,
     poolclass=NullPool,
     pool_pre_ping=True,
+)
+
+
+# Shared SQLAlchemy Base for all models
+Base = declarative_base()
+
+
+# Database session
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine,
 )
 
 
@@ -35,11 +51,6 @@ def test_db_connection() -> bool:
         connection.execute(text("SELECT 1"))
 
     return True
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine,
-)
 
 
 def get_db():
@@ -48,5 +59,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
-        
